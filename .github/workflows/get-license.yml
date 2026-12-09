@@ -5,11 +5,12 @@ jobs:
   requestManualActivation:
     runs-on: ubuntu-latest
     steps:
-      - uses: game-ci/unity-request-activation-file@v2
-        id: getManualLicenseFile
-        with:
-          unityVersion: 2022.3.20f1
+      - name: Generate .alf file
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work unityci/editor:ubuntu-2022.3.20f1-android-3 \
+            unity-editor -batchmode -nographics -quit -createManualActivationFile || true
+          ls -la *.alf
       - uses: actions/upload-artifact@v4
         with:
           name: ManualActivationFile
-          path: ${{ steps.getManualLicenseFile.outputs.filePath }}
+          path: "*.alf"
